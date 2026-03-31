@@ -120,15 +120,15 @@ typedef struct {
 
     /** @name FAST corner detector */
     /** @{ */
-    uint8_t fast_corner_val;  /**< FAST corner value (arc length) */
-    uint16_t fast_init_thr;   /**< Initial FAST threshold (per context) */
-    uint8_t fast_min_thr;     /**< Minimum adaptive FAST threshold */
-    uint16_t fast_max_thr;    /**< Maximum adaptive FAST threshold */
+    uint8_t fast_corner_val;  /**< Number of adjacent pixels to detect a corner */
+    uint16_t fast_init_thr;   /**< Initial value of the contrast threshold */
+    uint8_t fast_min_thr;     /**< Minimum value of the contrast threshold */
+    uint16_t fast_max_thr;    /**< Maximum value of the contrast threshold */
     /** @} */
 
     /** @name Spatial filter */
     /** @{ */
-    uint8_t spatial_filter_pts_limit; /**< Max feature points kept per spatial cell */
+    uint8_t spatial_filter_pts_limit; /**< Descriptor density in 16x16-pixel square */
     /** @} */
 
     /** @name BRIEF descriptor generator */
