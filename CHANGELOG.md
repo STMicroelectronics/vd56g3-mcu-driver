@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [2.0.1] - 2026-06-15
+
+### Changed
+- Removed release-only source content from the `driver_vd56g3` target in
+  `CMakeLists.txt`.
+
+
 ## [2.0.0] - 2026-03-31
 
 First implementation of the VD56G3 driver compatible with the
