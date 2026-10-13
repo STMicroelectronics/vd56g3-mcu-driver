@@ -24,6 +24,19 @@
 #include <stdint.h>
 #include <string.h>
 
+#ifndef MIN
+#define MIN(a, b) ((a < b) ? a : b)
+#endif
+#ifndef MAX
+#define MAX(a, b) ((a > b) ? a : b)
+#endif
+#ifndef CLAMP_TO_RANGE
+#define CLAMP_TO_RANGE(min, value, max) MAX(min, MIN(value, max))
+#endif
+
+#define FLOAT_TO_Q58_T(value, dt) ((dt)(value * 256.0f))
+#define Q58_TO_FLOAT(value)       ((float)value / 256.0f)
+
 #define ARRAY_SIZE(a) (int)(sizeof(a) / sizeof(a[0]))
 
 #define VD56G3_MODEL_ID          UINT16_C(0x5603)
@@ -176,6 +189,9 @@
 #define VD56G3_EXP_MODE_AUTO   0
 #define VD56G3_EXP_MODE_FREEZE 1
 #define VD56G3_EXP_MODE_MANUAL 2
+
+#define VD56G3_REG_DIGITAL_GAIN_MIN UINT16_C(0x0100) /* 1.0 or 256 in Q5.8 */
+#define VD56G3_REG_DIGITAL_GAIN_MAX UINT16_C(0x07FF) /* 8.0 or 2048-1 in Q5.8 */
 
 #define VD56G3_CTX_ACTIVE     1
 #define VD56G3_STREAMS_BY_CTX 3
@@ -430,8 +446,8 @@ img_sensor_error_t vd56g3_get_stream_capabilities(img_sensor_ctx_t *ctx, ll_img_
                                                      : (uint32_t)VD56G3_MIN_MANUAL_EXP_COARSE;
         stream_capabilities->gain_analog.min = 0;
         stream_capabilities->gain_analog.max = 0x1c;
-        stream_capabilities->gain_digital.min = 1 * 256;
-        stream_capabilities->gain_digital.max = 8 * 256;
+        stream_capabilities->gain_digital.min = VD56G3_REG_DIGITAL_GAIN_MIN;
+        stream_capabilities->gain_digital.max = VD56G3_REG_DIGITAL_GAIN_MAX;
 
         stream_capabilities->supported_binning =
             IMG_SENSOR_BINNING_OFF | IMG_SENSOR_BINNING_2x2 | IMG_SENSOR_BINNING_4x4;
@@ -1541,22 +1557,24 @@ img_sensor_error_t vd56g3_analog_gain_from_reg(img_sensor_ctx_t *ctx, uint32_t r
 }
 
 img_sensor_error_t vd56g3_digital_gain_to_reg(img_sensor_ctx_t *ctx, float gain, uint32_t *reg_val, bool *rounded) {
+    float const gain_max = Q58_TO_FLOAT(VD56G3_REG_DIGITAL_GAIN_MAX);
+    float const gain_min = Q58_TO_FLOAT(VD56G3_REG_DIGITAL_GAIN_MIN);
+    float real_gain = 0.f;
+
     if (!ctx || !reg_val || !rounded) {
         return IMG_SENSOR_ERROR_INVALID_PARAMETER;
     }
+
     *rounded = false;
-    if (gain < 1.0f) {
-        gain = 1.0f;
-        *rounded = true;
-    } else if (gain > 8.0f) {
-        gain = 8.0f;
-        *rounded = true;
-    }
-    *reg_val = (uint32_t)(gain * 256.0f);
-    float real_gain = (float)(*reg_val) / 256.0f;
+
+    gain = CLAMP_TO_RANGE(gain_min, gain, gain_max);
+    *reg_val = FLOAT_TO_Q58_T(gain, uint32_t);
+
+    real_gain = Q58_TO_FLOAT(*reg_val);
     if (real_gain != gain) {
         *rounded = true;
     }
+
     return IMG_SENSOR_ERROR_NONE;
 }
 
@@ -1564,10 +1582,12 @@ img_sensor_error_t vd56g3_digital_gain_from_reg(img_sensor_ctx_t *ctx, uint32_t 
     if (!ctx || !gain) {
         return IMG_SENSOR_ERROR_INVALID_PARAMETER;
     }
-    if (reg_val > 8 * 256 || reg_val < 1 * 256) {
+
+    if (reg_val < VD56G3_REG_DIGITAL_GAIN_MIN || reg_val > VD56G3_REG_DIGITAL_GAIN_MAX) {
         return IMG_SENSOR_ERROR_INVALID_PARAMETER; // Register value out of valid range
     }
-    *gain = (float)reg_val / 256.0f;
+
+    *gain = Q58_TO_FLOAT(reg_val);
     return IMG_SENSOR_ERROR_NONE;
 }
 
