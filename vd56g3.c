@@ -43,16 +43,17 @@
 #define VD56G3_TOP_DIE_SLOW_BOOT UINT8_C(0x020)
 #define VD56G3_TOP_DIE_FAST_BOOT UINT8_C(0x031)
 
-#define VD56G3_REG_STATUS            UINT16_C(0x000u)
-#define VD56G3_REG_DEVICE_ID         (VD56G3_REG_STATUS)
-#define VD56G3_REG_REVISION          (VD56G3_REG_STATUS + UINT16_C(0x2u))
-#define VD56G3_REG_DEVICE_NUMBER     (VD56G3_REG_STATUS + UINT16_C(0x4u))
-#define VD56G3_REG_ROM_REVISION      (VD56G3_REG_STATUS + UINT16_C(0x14u))
-#define VD56G3_REG_UI_REVISION       (VD56G3_REG_STATUS + UINT16_C(0x18u))
-#define VD56G3_REG_OPTICAL_REVISION  (VD56G3_REG_STATUS + UINT16_C(0x1au))
-#define VD56G3_REG_ERROR_CODE        (VD56G3_REG_STATUS + UINT16_C(0x1cu))
-#define VD56G3_REG_FW_PATCH_REVISION (VD56G3_REG_STATUS + UINT16_C(0x1eu))
-#define VD56G3_REG_SYSTEM_FSM        (VD56G3_REG_STATUS + UINT16_C(0x28u))
+#define VD56G3_REG_STATUS             UINT16_C(0x000u)
+#define VD56G3_REG_DEVICE_ID          (VD56G3_REG_STATUS)
+#define VD56G3_REG_REVISION           (VD56G3_REG_STATUS + UINT16_C(0x2u))
+#define VD56G3_REG_DEVICE_NUMBER      (VD56G3_REG_STATUS + UINT16_C(0x4u))
+#define VD56G3_REG_ROM_REVISION       (VD56G3_REG_STATUS + UINT16_C(0x14u))
+#define VD56G3_REG_UI_REVISION        (VD56G3_REG_STATUS + UINT16_C(0x18u))
+#define VD56G3_REG_OPTICAL_REVISION   (VD56G3_REG_STATUS + UINT16_C(0x1au))
+#define VD56G3_REG_ERROR_CODE         (VD56G3_REG_STATUS + UINT16_C(0x1cu))
+#define VD56G3_REG_FW_PATCH_REVISION  (VD56G3_REG_STATUS + UINT16_C(0x1eu))
+#define VD56G3_REG_SYSTEM_FSM         (VD56G3_REG_STATUS + UINT16_C(0x28u))
+#define VD56G3_REG_GPIO_STATUS(index) (VD56G3_REG_STATUS + UINT16_C(0xb4u) + (uint16_t)(index))
 
 // FSM states for VD56G3_REG_SYSTEM_FSM
 #define VD56G3_SYSTEM_FSM_READY_TO_BOOT UINT16_C(0x01)
@@ -72,6 +73,7 @@
 #define VD56G3_CMD_PATCH_SETUP  UINT8_C(0x2)
 #define VD56G3_CMD_START_STREAM UINT8_C(0x1)
 #define VD56G3_CMD_STOP_STREAM  UINT8_C(0x1)
+#define VD56G3_CMD_GPIO_UPDATE  UINT8_C(0x6)
 
 #define VD56G3_REG_SENSOR_SETTING          UINT16_C(0x220u)
 #define VD56G3_REG_EXT_CLOCK               (VD56G3_REG_SENSOR_SETTING)
@@ -92,6 +94,12 @@
 #define VD56G3_REG_OUTPUT_CTRL             (VD56G3_REG_STREAM_STATIC + UINT16_C(0x35u))
 #define VD56G3_REG_HAMMING_DISTANCE_WIDTH  (VD56G3_REG_STREAM_STATIC + UINT16_C(0x3Cu))
 #define VD56G3_REG_HAMMING_DISTANCE_HEIGHT (VD56G3_REG_STREAM_STATIC + UINT16_C(0x3Eu))
+#define VD56G3_REG_VT_CTRL                 (VD56G3_REG_SENSOR_SETTING + UINT16_C(0x9u))
+
+#define VD56G3_SYNC_MODE_MASK   UINT8_C(0x03) // Mask for the sync mode bits in the VT_CTRL register
+#define VD56G3_SYNC_MODE_SHIFT  UINT8_C(0x00) // Shift for the sync mode bits in the VT_CTRL register
+#define VD56G3_SYNC_MODE_MASTER UINT8_C(0x00) // Master sync mode value in the VT_CTRL register
+#define VD56G3_SYNC_MODE_GPIO   UINT8_C(0x01) // GPIO sync mode value in the VT_CTRL register
 
 #define VD56G3_REG_STREAM_DYNAMIC UINT16_C(0x400u)
 #define VD56G3_REG_AE_ROI_START_H (VD56G3_REG_STREAM_DYNAMIC + UINT16_C(0x32u))
@@ -116,6 +124,11 @@
 #define VD56G3_REG_STREAM_CTXi_OUT_ROI_Y_START(i)              ((uint16_t)(VD56G3_REG_STREAM_CTX(i) + UINT16_C(0x16)))
 #define VD56G3_REG_STREAM_CTXi_OUT_ROI_Y_END(i)                ((uint16_t)(VD56G3_REG_STREAM_CTX(i) + UINT16_C(0x18)))
 #define VD56G3_REG_STREAM_CTXi_GPIO_x_CTRL(i, x)               ((uint16_t)(VD56G3_REG_STREAM_CTX(i) + UINT16_C(0x1B) + (uint16_t)(x)))
+#define VD56G3_REG_STREAM_CTXi_VSYNC_START_DELAY(i)            ((uint16_t)(VD56G3_REG_STREAM_CTX(i) + UINT16_C(0x23)))
+#define VD56G3_REG_STREAM_CTXi_VSYNC_END_DELAY(i)              ((uint16_t)(VD56G3_REG_STREAM_CTX(i) + UINT16_C(0x24)))
+#define VD56G3_REG_STREAM_CTXi_STROBE_START_DELAY(i)           ((uint16_t)(VD56G3_REG_STREAM_CTX(i) + UINT16_C(0x25)))
+#define VD56G3_REG_STREAM_CTXi_STROBE_END_DELAY(i)             ((uint16_t)(VD56G3_REG_STREAM_CTX(i) + UINT16_C(0x26)))
+#define VD56G3_REG_STREAM_CTXi_PWM_CTRL(i)                     ((uint16_t)(VD56G3_REG_STREAM_CTX(i) + UINT16_C(0x28)))
 #define VD56G3_REG_STREAM_CTXi_READOUT_CTRL(i)                 ((uint16_t)(VD56G3_REG_STREAM_CTX(i) + UINT16_C(0x32)))
 #define VD56G3_REG_STREAM_CTXi_OF_ROI_X_START(i)               ((uint16_t)(VD56G3_REG_STREAM_CTX(i) + UINT16_C(0x36)))
 #define VD56G3_REG_STREAM_CTXi_OF_ROI_X_END(i)                 ((uint16_t)(VD56G3_REG_STREAM_CTX(i) + UINT16_C(0x38)))
@@ -126,6 +139,35 @@
 #define VD56G3_REG_STREAM_CTXi_OF_SPATIALFILTER_POINTSLIMIT(i) ((uint16_t)(VD56G3_REG_STREAM_CTX(i) + UINT16_C(0x31)))
 #define VD56G3_REG_STREAM_CTXi_OF_HAMMING_THRESHOLD(i)         ((uint16_t)(VD56G3_REG_STREAM_CTX(i) + UINT16_C(0x33)))
 #define VD56G3_REG_STREAM_CTXi_OF_HAMMING_DISP_THRESHOLD(i)    ((uint16_t)(VD56G3_REG_STREAM_CTX(i) + UINT16_C(0x34)))
+
+#define VD56G3_GPIO_MAX                  UINT8_C(8)
+#define VD56G3_GPIO_MODE_MASK            UINT8_C(0xf)
+#define VD56G3_GPIO_MODE_OFFSET          UINT8_C(0)
+#define VD56G3_GPIO_MODE_FSYNC_OUT       UINT8_C(0)
+#define VD56G3_GPIO_MODE_GPIO_IN         UINT8_C(0x1)
+#define VD56G3_GPIO_MODE_STROBE          UINT8_C(0x2)
+#define VD56G3_GPIO_MODE_PWM_STROBE      UINT8_C(0x3)
+#define VD56G3_GPIO_MODE_PWM             UINT8_C(0x4)
+#define VD56G3_GPIO_MODE_GPIO_OUT        UINT8_C(0x5)
+#define VD56G3_GPIO_MODE_VSYNC_OUT_MODE0 UINT8_C(0x6)
+#define VD56G3_GPIO_MODE_VSYNC_OUT_MODE1 UINT8_C(0x7)
+#define VD56G3_GPIO_MODE_VSYNC_OUT_MODE2 UINT8_C(0x8)
+#define VD56G3_GPIO_MODE_VT_SLAVE_MODE   UINT8_C(0xa)
+
+#define VD56G3_GPIO_VALUE_MASK   UINT8_C(0x10)
+#define VD56G3_GPIO_VALUE_OFFSET UINT8_C(4)
+#define VD56G3_GPIO_VALUE_HIGH   UINT8_C(1)
+#define VD56G3_GPIO_VALUE_LOW    UINT8_C(0)
+
+#define VD56G3_GPIO_POLARITY_MASK     UINT8_C(0x20)
+#define VD56G3_GPIO_POLARITY_OFFSET   UINT8_C(5)
+#define VD56G3_GPIO_POLARITY_NORMAL   UINT8_C(0)
+#define VD56G3_GPIO_POLARITY_INVERTED UINT8_C(1)
+
+#define VD56G3_PWM_CTRL_DUTY_CYCLE_MASK   UINT8_C(0x0f)
+#define VD56G3_PWM_CTRL_DUTY_CYCLE_OFFSET UINT8_C(0)
+#define VD56G3_PWM_CTRL_CLK_DIV_MASK      UINT32_C(0xffff0000)
+#define VD56G3_PWM_CTRL_CLK_DIV_OFFSET    UINT8_C(16)
 
 #define VD56G3_REG_MAX_BRIEF_DESCRIPTORS       UINT16_C(0x0980)
 #define VD56G3_REG_OF_MIN_FAST_THRESHOLD       UINT16_C(0x0965)
@@ -216,6 +258,22 @@ static img_sensor_error_t vd56g3_ctrl_get_of_config(img_sensor_ctx_t *ctx,
                                                     ll_img_sensor_vd56g3_ctrl_optical_flow_t *of_config);
 static img_sensor_error_t vd56g3_ctrl_set_of_config(img_sensor_ctx_t *ctx,
                                                     ll_img_sensor_vd56g3_ctrl_optical_flow_t of_config);
+
+static img_sensor_error_t vd56g3_ctrl_get_gpio(img_sensor_ctx_t *ctx, ll_img_sensor_ctrl_gpio_t *gpio);
+static img_sensor_error_t vd56g3_ctrl_set_gpio(img_sensor_ctx_t *ctx, ll_img_sensor_ctrl_gpio_t *gpio);
+static img_sensor_error_t vd56g3_ctrl_get_gpio_vsync(img_sensor_ctx_t *ctx,
+                                                     ll_img_sensor_vd56g3_ctrl_gpio_vsync_t *config);
+static img_sensor_error_t vd56g3_ctrl_set_gpio_vsync(img_sensor_ctx_t *ctx,
+                                                     ll_img_sensor_vd56g3_ctrl_gpio_vsync_t *config);
+static img_sensor_error_t vd56g3_ctrl_get_gpio_pwm(img_sensor_ctx_t *ctx, ll_img_sensor_vd56g3_ctrl_gpio_pwm_t *config);
+static img_sensor_error_t vd56g3_ctrl_set_gpio_pwm(img_sensor_ctx_t *ctx, ll_img_sensor_vd56g3_ctrl_gpio_pwm_t *config);
+static img_sensor_error_t vd56g3_ctrl_get_gpio_strobe(img_sensor_ctx_t *ctx,
+                                                      ll_img_sensor_vd56g3_ctrl_gpio_strobe_t *config);
+static img_sensor_error_t vd56g3_ctrl_set_gpio_strobe(img_sensor_ctx_t *ctx,
+                                                      ll_img_sensor_vd56g3_ctrl_gpio_strobe_t *config);
+static img_sensor_error_t vd56g3_ctrl_get_gpio_read(img_sensor_ctx_t *ctx, ll_img_sensor_vd56g3_ctrl_gpio_read_t *data);
+static img_sensor_error_t vd56g3_ctrl_get_sync_mode(img_sensor_ctx_t *ctx, ll_img_sensor_sync_mode_t *mode);
+static img_sensor_error_t vd56g3_ctrl_set_sync_mode(img_sensor_ctx_t *ctx, ll_img_sensor_sync_mode_t mode);
 
 // direct control
 static img_sensor_error_t vd56g3_load_optical_revision(img_sensor_ctx_t *ctx);
@@ -1684,6 +1742,24 @@ img_sensor_error_t vd56g3_get_ctrl(img_sensor_ctx_t *ctx, ll_img_sensor_ctrl_t c
     case LL_IMG_SENSOR_CTRL_OF:
         ret = vd56g3_ctrl_get_of_config(ctx, (ll_img_sensor_vd56g3_ctrl_optical_flow_t *)ctrl_data);
         break;
+    case LL_IMG_SENSOR_CTRL_GPIO:
+        ret = vd56g3_ctrl_get_gpio(ctx, (ll_img_sensor_ctrl_gpio_t *)ctrl_data);
+        break;
+    case LL_IMG_SENSOR_CTRL_GPIO_VSYNC:
+        ret = vd56g3_ctrl_get_gpio_vsync(ctx, (ll_img_sensor_vd56g3_ctrl_gpio_vsync_t *)ctrl_data);
+        break;
+    case LL_IMG_SENSOR_CTRL_GPIO_PWM:
+        ret = vd56g3_ctrl_get_gpio_pwm(ctx, (ll_img_sensor_vd56g3_ctrl_gpio_pwm_t *)ctrl_data);
+        break;
+    case LL_IMG_SENSOR_CTRL_GPIO_STROBE:
+        ret = vd56g3_ctrl_get_gpio_strobe(ctx, (ll_img_sensor_vd56g3_ctrl_gpio_strobe_t *)ctrl_data);
+        break;
+    case LL_IMG_SENSOR_CTRL_GPIO_READ:
+        ret = vd56g3_ctrl_get_gpio_read(ctx, (ll_img_sensor_vd56g3_ctrl_gpio_read_t *)ctrl_data);
+        break;
+    case LL_IMG_SENSOR_CTRL_SYNC_MODE:
+        ret = vd56g3_ctrl_get_sync_mode(ctx, (ll_img_sensor_sync_mode_t *)ctrl_data);
+        break;
     default:
         ret = IMG_SENSOR_ERROR_UNSUPPORTED_CTRL; // Unsupported control
         break;
@@ -1703,6 +1779,21 @@ img_sensor_error_t vd56g3_set_ctrl(img_sensor_ctx_t *ctx, ll_img_sensor_ctrl_t c
         break;
     case LL_IMG_SENSOR_CTRL_OF:
         ret = vd56g3_ctrl_set_of_config(ctx, *(ll_img_sensor_vd56g3_ctrl_optical_flow_t *)ctrl_data);
+        break;
+    case LL_IMG_SENSOR_CTRL_GPIO:
+        ret = vd56g3_ctrl_set_gpio(ctx, (ll_img_sensor_ctrl_gpio_t *)ctrl_data);
+        break;
+    case LL_IMG_SENSOR_CTRL_GPIO_VSYNC:
+        ret = vd56g3_ctrl_set_gpio_vsync(ctx, (ll_img_sensor_vd56g3_ctrl_gpio_vsync_t *)ctrl_data);
+        break;
+    case LL_IMG_SENSOR_CTRL_GPIO_PWM:
+        ret = vd56g3_ctrl_set_gpio_pwm(ctx, (ll_img_sensor_vd56g3_ctrl_gpio_pwm_t *)ctrl_data);
+        break;
+    case LL_IMG_SENSOR_CTRL_GPIO_STROBE:
+        ret = vd56g3_ctrl_set_gpio_strobe(ctx, (ll_img_sensor_vd56g3_ctrl_gpio_strobe_t *)ctrl_data);
+        break;
+    case LL_IMG_SENSOR_CTRL_SYNC_MODE:
+        ret = vd56g3_ctrl_set_sync_mode(ctx, *(ll_img_sensor_sync_mode_t *)ctrl_data);
         break;
     default:
         ret = IMG_SENSOR_ERROR_UNSUPPORTED_CTRL; // Unsupported control
@@ -2044,6 +2135,464 @@ static img_sensor_error_t vd56g3_ctrl_set_flip(img_sensor_ctx_t *ctx, ll_img_sen
     return ret;
 }
 
+static img_sensor_error_t vd56g3_ctrl_get_gpio(img_sensor_ctx_t *ctx, ll_img_sensor_ctrl_gpio_t *gpio) {
+    img_sensor_error_t ret;
+    uint8_t gpio_reg;
+    if (!ctx || !gpio) {
+        return IMG_SENSOR_ERROR_INVALID_PARAMETER;
+    }
+    if (!(ctx->state & LL_IMG_SENSOR_STATE_READY)) {
+        return IMG_SENSOR_ERROR_INVALID_STATE; // Must be in ready state to get GPIO
+    }
+    ret = vd56g3_is_valid_stream(ctx, gpio->stream);
+    if (ret != IMG_SENSOR_ERROR_NONE) {
+        return ret;
+    }
+    if (gpio->stream.type != LL_IMG_SENSOR_STREAM_TYPE_IMG) {
+        return IMG_SENSOR_ERROR_INVALID_PARAMETER; // skip exposure configuration on other stream type than img
+    }
+    if (gpio->index >= VD56G3_GPIO_MAX) {
+        return IMG_SENSOR_ERROR_INVALID_PARAMETER; // Invalid GPIO index
+    }
+
+    // Read the GPIO state from the camera hardware
+    ret = ctx->io.read(ctx, VD56G3_REG_STREAM_CTXi_GPIO_x_CTRL(gpio->stream.id, gpio->index), &gpio_reg,
+                       sizeof(gpio_reg));
+    if (ret != IMG_SENSOR_ERROR_NONE) {
+        return ret;
+    }
+    switch ((gpio_reg & VD56G3_GPIO_MODE_MASK) >> VD56G3_GPIO_MODE_OFFSET) {
+    case VD56G3_GPIO_MODE_FSYNC_OUT:
+        gpio->mode = LL_IMG_SENSOR_GPIO_MODE_FSYNC_OUT;
+        break;
+    case VD56G3_GPIO_MODE_GPIO_IN:
+        gpio->mode = LL_IMG_SENSOR_GPIO_MODE_INPUT;
+        break;
+    case VD56G3_GPIO_MODE_STROBE:
+        gpio->mode = LL_IMG_SENSOR_GPIO_MODE_STROBE;
+        break;
+    case VD56G3_GPIO_MODE_PWM_STROBE:
+        gpio->mode = LL_IMG_SENSOR_GPIO_MODE_PWM_STROBE;
+        break;
+    case VD56G3_GPIO_MODE_PWM:
+        gpio->mode = LL_IMG_SENSOR_GPIO_MODE_PWM;
+        break;
+    case VD56G3_GPIO_MODE_GPIO_OUT:
+        gpio->mode = LL_IMG_SENSOR_GPIO_MODE_OUTPUT;
+        break;
+    case VD56G3_GPIO_MODE_VSYNC_OUT_MODE0:
+        gpio->mode = LL_IMG_SENSOR_GPIO_MODE_VSYNC_OUT_MODE0;
+        break;
+    case VD56G3_GPIO_MODE_VSYNC_OUT_MODE1:
+        gpio->mode = LL_IMG_SENSOR_GPIO_MODE_VSYNC_OUT_MODE1;
+        break;
+    case VD56G3_GPIO_MODE_VSYNC_OUT_MODE2:
+        gpio->mode = LL_IMG_SENSOR_GPIO_MODE_VSYNC_OUT_MODE2;
+        break;
+    case VD56G3_GPIO_MODE_VT_SLAVE_MODE:
+        gpio->mode = LL_IMG_SENSOR_GPIO_MODE_VT_SLAVE_MODE;
+        break;
+    default:
+        return IMG_SENSOR_ERROR_UNSUPPORTED_MODE; // Unsupported GPIO mode
+    }
+    switch ((gpio_reg & VD56G3_GPIO_VALUE_MASK) >> VD56G3_GPIO_VALUE_OFFSET) {
+    case VD56G3_GPIO_VALUE_LOW:
+        gpio->value = LL_IMG_SENSOR_GPIO_VALUE_LOW;
+        break;
+    case VD56G3_GPIO_VALUE_HIGH:
+        gpio->value = LL_IMG_SENSOR_GPIO_VALUE_HIGH;
+        break;
+    default:
+        return IMG_SENSOR_ERROR_UNSUPPORTED_MODE; // Unsupported GPIO value
+    }
+    switch ((gpio_reg & VD56G3_GPIO_POLARITY_MASK) >> VD56G3_GPIO_POLARITY_OFFSET) {
+    case VD56G3_GPIO_POLARITY_NORMAL:
+        gpio->polarity = LL_IMG_SENSOR_GPIO_POLARITY_NORMAL;
+        break;
+    case VD56G3_GPIO_POLARITY_INVERTED:
+        gpio->polarity = LL_IMG_SENSOR_GPIO_POLARITY_INVERTED;
+        break;
+    default:
+        return IMG_SENSOR_ERROR_UNSUPPORTED_MODE; // Unsupported GPIO polarity
+    }
+
+    // GPIO is always enabled for this sensor
+    gpio->enable = true;
+
+    return IMG_SENSOR_ERROR_NONE;
+}
+
+static img_sensor_error_t vd56g3_ctrl_set_gpio(img_sensor_ctx_t *ctx, ll_img_sensor_ctrl_gpio_t *gpio) {
+    img_sensor_error_t ret;
+    uint8_t gpio_reg;
+    uint8_t mode;
+    uint8_t value;
+    uint8_t polarity;
+
+    if (!ctx || !gpio) {
+        return IMG_SENSOR_ERROR_INVALID_PARAMETER;
+    }
+    if (!(ctx->state & LL_IMG_SENSOR_STATE_READY)) {
+        return IMG_SENSOR_ERROR_INVALID_STATE;
+    }
+    ret = vd56g3_is_valid_stream(ctx, gpio->stream);
+    if (ret != IMG_SENSOR_ERROR_NONE) {
+        return ret;
+    }
+    if (gpio->stream.type != LL_IMG_SENSOR_STREAM_TYPE_IMG || gpio->index >= VD56G3_GPIO_MAX) {
+        return IMG_SENSOR_ERROR_INVALID_PARAMETER;
+    }
+
+    // sensor cant disable GPIO, must be enabled, return error if not enabled
+    if (!gpio->enable) {
+        return IMG_SENSOR_ERROR_INVALID_PARAMETER;
+    }
+
+    switch (gpio->mode) {
+    case LL_IMG_SENSOR_GPIO_MODE_FSYNC_OUT:
+        mode = VD56G3_GPIO_MODE_FSYNC_OUT;
+        break;
+    case LL_IMG_SENSOR_GPIO_MODE_INPUT:
+        mode = VD56G3_GPIO_MODE_GPIO_IN;
+        break;
+    case LL_IMG_SENSOR_GPIO_MODE_STROBE:
+        mode = VD56G3_GPIO_MODE_STROBE;
+        break;
+    case LL_IMG_SENSOR_GPIO_MODE_PWM_STROBE:
+        mode = VD56G3_GPIO_MODE_PWM_STROBE;
+        break;
+    case LL_IMG_SENSOR_GPIO_MODE_PWM:
+        mode = VD56G3_GPIO_MODE_PWM;
+        break;
+    case LL_IMG_SENSOR_GPIO_MODE_OUTPUT:
+        mode = VD56G3_GPIO_MODE_GPIO_OUT;
+        break;
+    case LL_IMG_SENSOR_GPIO_MODE_VSYNC_OUT_MODE0:
+        mode = VD56G3_GPIO_MODE_VSYNC_OUT_MODE0;
+        break;
+    case LL_IMG_SENSOR_GPIO_MODE_VSYNC_OUT_MODE1:
+        mode = VD56G3_GPIO_MODE_VSYNC_OUT_MODE1;
+        break;
+    case LL_IMG_SENSOR_GPIO_MODE_VSYNC_OUT_MODE2:
+        mode = VD56G3_GPIO_MODE_VSYNC_OUT_MODE2;
+        break;
+    case LL_IMG_SENSOR_GPIO_MODE_VT_SLAVE_MODE:
+        mode = VD56G3_GPIO_MODE_VT_SLAVE_MODE;
+        break;
+    default:
+        return IMG_SENSOR_ERROR_UNSUPPORTED_MODE;
+    }
+    switch (gpio->value) {
+    case LL_IMG_SENSOR_GPIO_VALUE_LOW:
+        value = VD56G3_GPIO_VALUE_LOW;
+        break;
+    case LL_IMG_SENSOR_GPIO_VALUE_HIGH:
+        value = VD56G3_GPIO_VALUE_HIGH;
+        break;
+    default:
+        return IMG_SENSOR_ERROR_UNSUPPORTED_MODE;
+    }
+    switch (gpio->polarity) {
+    case LL_IMG_SENSOR_GPIO_POLARITY_NORMAL:
+        polarity = VD56G3_GPIO_POLARITY_NORMAL;
+        break;
+    case LL_IMG_SENSOR_GPIO_POLARITY_INVERTED:
+        polarity = VD56G3_GPIO_POLARITY_INVERTED;
+        break;
+    default:
+        return IMG_SENSOR_ERROR_UNSUPPORTED_MODE;
+    }
+
+    gpio_reg = (uint8_t)((mode << VD56G3_GPIO_MODE_OFFSET) | (value << VD56G3_GPIO_VALUE_OFFSET) |
+                         (polarity << VD56G3_GPIO_POLARITY_OFFSET));
+    return ctx->io.write(ctx, VD56G3_REG_STREAM_CTXi_GPIO_x_CTRL(gpio->stream.id, gpio->index), &gpio_reg,
+                         sizeof(gpio_reg));
+}
+
+static img_sensor_error_t vd56g3_ctrl_get_gpio_vsync(img_sensor_ctx_t *ctx,
+                                                     ll_img_sensor_vd56g3_ctrl_gpio_vsync_t *config) {
+    img_sensor_error_t ret;
+    int8_t vsync_reg;
+
+    if (!ctx || !config) {
+        return IMG_SENSOR_ERROR_INVALID_PARAMETER;
+    }
+    if (!(ctx->state & LL_IMG_SENSOR_STATE_READY)) {
+        return IMG_SENSOR_ERROR_INVALID_STATE;
+    }
+    if (ctx->state & LL_IMG_SENSOR_STATE_STREAM) {
+        return IMG_SENSOR_ERROR_INVALID_STATE; // Already streaming
+    }
+    ret = vd56g3_is_valid_stream(ctx, config->stream_id);
+    if (ret != IMG_SENSOR_ERROR_NONE) {
+        return ret;
+    }
+
+    ret = ctx->io.read(ctx, VD56G3_REG_STREAM_CTXi_VSYNC_START_DELAY(config->stream_id.id), (uint8_t *)&vsync_reg,
+                       sizeof(vsync_reg));
+    if (ret != IMG_SENSOR_ERROR_NONE) {
+        return ret;
+    }
+    config->start_delay = vsync_reg;
+    ret = ctx->io.read(ctx, VD56G3_REG_STREAM_CTXi_VSYNC_END_DELAY(config->stream_id.id), (uint8_t *)&vsync_reg,
+                       sizeof(vsync_reg));
+    if (ret != IMG_SENSOR_ERROR_NONE) {
+        return ret;
+    }
+    config->end_delay = vsync_reg;
+
+    return IMG_SENSOR_ERROR_NONE;
+}
+
+static img_sensor_error_t vd56g3_ctrl_set_gpio_vsync(img_sensor_ctx_t *ctx,
+                                                     ll_img_sensor_vd56g3_ctrl_gpio_vsync_t *config) {
+    img_sensor_error_t ret;
+    uint8_t vsync_reg;
+
+    if (!ctx || !config) {
+        return IMG_SENSOR_ERROR_INVALID_PARAMETER;
+    }
+    if (!(ctx->state & LL_IMG_SENSOR_STATE_READY)) {
+        return IMG_SENSOR_ERROR_INVALID_STATE;
+    }
+    if (ctx->state & LL_IMG_SENSOR_STATE_STREAM) {
+        return IMG_SENSOR_ERROR_INVALID_STATE;
+    }
+    ret = vd56g3_is_valid_stream(ctx, config->stream_id);
+    if (ret != IMG_SENSOR_ERROR_NONE) {
+        return ret;
+    }
+
+    vsync_reg = (uint8_t)config->start_delay;
+    ret = ctx->io.write(ctx, VD56G3_REG_STREAM_CTXi_VSYNC_START_DELAY(config->stream_id.id), &vsync_reg,
+                        sizeof(vsync_reg));
+    if (ret != IMG_SENSOR_ERROR_NONE) {
+        return ret;
+    }
+    vsync_reg = (uint8_t)config->end_delay;
+    return ctx->io.write(ctx, VD56G3_REG_STREAM_CTXi_VSYNC_END_DELAY(config->stream_id.id), &vsync_reg,
+                         sizeof(vsync_reg));
+}
+
+static img_sensor_error_t vd56g3_ctrl_get_gpio_pwm(img_sensor_ctx_t *ctx,
+                                                   ll_img_sensor_vd56g3_ctrl_gpio_pwm_t *config) {
+    img_sensor_error_t ret;
+    uint32_t pwm_reg;
+
+    if (!ctx || !config) {
+        return IMG_SENSOR_ERROR_INVALID_PARAMETER;
+    }
+    if (!(ctx->state & LL_IMG_SENSOR_STATE_READY)) {
+        return IMG_SENSOR_ERROR_INVALID_STATE;
+    }
+    if (ctx->state & LL_IMG_SENSOR_STATE_STREAM) {
+        return IMG_SENSOR_ERROR_INVALID_STATE;
+    }
+    ret = vd56g3_is_valid_stream(ctx, config->stream_id);
+    if (ret != IMG_SENSOR_ERROR_NONE) {
+        return ret;
+    }
+
+    ret =
+        ctx->io.read(ctx, VD56G3_REG_STREAM_CTXi_PWM_CTRL(config->stream_id.id), (uint8_t *)&pwm_reg, sizeof(pwm_reg));
+    if (ret != IMG_SENSOR_ERROR_NONE) {
+        return ret;
+    }
+    config->duty_cycle = (uint8_t)((pwm_reg & VD56G3_PWM_CTRL_DUTY_CYCLE_MASK) >> VD56G3_PWM_CTRL_DUTY_CYCLE_OFFSET);
+    config->clk_divisor = (pwm_reg & VD56G3_PWM_CTRL_CLK_DIV_MASK) >> VD56G3_PWM_CTRL_CLK_DIV_OFFSET;
+    return IMG_SENSOR_ERROR_NONE;
+}
+
+static img_sensor_error_t vd56g3_ctrl_set_gpio_pwm(img_sensor_ctx_t *ctx,
+                                                   ll_img_sensor_vd56g3_ctrl_gpio_pwm_t *config) {
+    img_sensor_error_t ret;
+    uint32_t pwm_reg;
+
+    if (!ctx || !config) {
+        return IMG_SENSOR_ERROR_INVALID_PARAMETER;
+    }
+    if (!(ctx->state & LL_IMG_SENSOR_STATE_READY)) {
+        return IMG_SENSOR_ERROR_INVALID_STATE;
+    }
+    if (ctx->state & LL_IMG_SENSOR_STATE_STREAM) {
+        return IMG_SENSOR_ERROR_INVALID_STATE;
+    }
+    ret = vd56g3_is_valid_stream(ctx, config->stream_id);
+    if (ret != IMG_SENSOR_ERROR_NONE) {
+        return ret;
+    }
+    if (config->duty_cycle == 0 || config->duty_cycle > VD56G3_PWM_CTRL_DUTY_CYCLE_MASK ||
+        config->clk_divisor > (VD56G3_PWM_CTRL_CLK_DIV_MASK >> VD56G3_PWM_CTRL_CLK_DIV_OFFSET)) {
+        return IMG_SENSOR_ERROR_INVALID_PARAMETER;
+    }
+
+    ret =
+        ctx->io.read(ctx, VD56G3_REG_STREAM_CTXi_PWM_CTRL(config->stream_id.id), (uint8_t *)&pwm_reg, sizeof(pwm_reg));
+    if (ret != IMG_SENSOR_ERROR_NONE) {
+        return ret;
+    }
+    pwm_reg &= ~(VD56G3_PWM_CTRL_DUTY_CYCLE_MASK | VD56G3_PWM_CTRL_CLK_DIV_MASK);
+    pwm_reg |= ((uint32_t)config->duty_cycle << VD56G3_PWM_CTRL_DUTY_CYCLE_OFFSET) |
+               (config->clk_divisor << VD56G3_PWM_CTRL_CLK_DIV_OFFSET);
+    return ctx->io.write(ctx, VD56G3_REG_STREAM_CTXi_PWM_CTRL(config->stream_id.id), (uint8_t *)&pwm_reg,
+                         sizeof(pwm_reg));
+}
+
+static img_sensor_error_t vd56g3_ctrl_get_gpio_strobe(img_sensor_ctx_t *ctx,
+                                                      ll_img_sensor_vd56g3_ctrl_gpio_strobe_t *config) {
+    img_sensor_error_t ret;
+    int8_t strobe_reg;
+
+    if (!ctx || !config) {
+        return IMG_SENSOR_ERROR_INVALID_PARAMETER;
+    }
+    if (!(ctx->state & LL_IMG_SENSOR_STATE_READY)) {
+        return IMG_SENSOR_ERROR_INVALID_STATE;
+    }
+    if (ctx->state & LL_IMG_SENSOR_STATE_STREAM) {
+        return IMG_SENSOR_ERROR_INVALID_STATE;
+    }
+    ret = vd56g3_is_valid_stream(ctx, config->stream_id);
+    if (ret != IMG_SENSOR_ERROR_NONE) {
+        return ret;
+    }
+
+    ret = ctx->io.read(ctx, VD56G3_REG_STREAM_CTXi_STROBE_START_DELAY(config->stream_id.id), (uint8_t *)&strobe_reg,
+                       sizeof(strobe_reg));
+    if (ret != IMG_SENSOR_ERROR_NONE) {
+        return ret;
+    }
+    config->start_delay = strobe_reg;
+    ret = ctx->io.read(ctx, VD56G3_REG_STREAM_CTXi_STROBE_END_DELAY(config->stream_id.id), (uint8_t *)&strobe_reg,
+                       sizeof(strobe_reg));
+    if (ret != IMG_SENSOR_ERROR_NONE) {
+        return ret;
+    }
+    config->end_delay = strobe_reg;
+
+    return IMG_SENSOR_ERROR_NONE;
+}
+
+static img_sensor_error_t vd56g3_ctrl_set_gpio_strobe(img_sensor_ctx_t *ctx,
+                                                      ll_img_sensor_vd56g3_ctrl_gpio_strobe_t *config) {
+    img_sensor_error_t ret;
+    uint8_t strobe_reg;
+
+    if (!ctx || !config) {
+        return IMG_SENSOR_ERROR_INVALID_PARAMETER;
+    }
+    if (!(ctx->state & LL_IMG_SENSOR_STATE_READY)) {
+        return IMG_SENSOR_ERROR_INVALID_STATE;
+    }
+    if (ctx->state & LL_IMG_SENSOR_STATE_STREAM) {
+        return IMG_SENSOR_ERROR_INVALID_STATE;
+    }
+    ret = vd56g3_is_valid_stream(ctx, config->stream_id);
+    if (ret != IMG_SENSOR_ERROR_NONE) {
+        return ret;
+    }
+
+    strobe_reg = (uint8_t)config->start_delay;
+    ret = ctx->io.write(ctx, VD56G3_REG_STREAM_CTXi_STROBE_START_DELAY(config->stream_id.id), &strobe_reg,
+                        sizeof(strobe_reg));
+    if (ret != IMG_SENSOR_ERROR_NONE) {
+        return ret;
+    }
+    strobe_reg = (uint8_t)config->end_delay;
+    return ctx->io.write(ctx, VD56G3_REG_STREAM_CTXi_STROBE_END_DELAY(config->stream_id.id), &strobe_reg,
+                         sizeof(strobe_reg));
+}
+static img_sensor_error_t vd56g3_ctrl_get_gpio_read(img_sensor_ctx_t *ctx,
+                                                    ll_img_sensor_vd56g3_ctrl_gpio_read_t *data) {
+    img_sensor_error_t ret;
+    uint8_t gpio_reg;
+
+    if (!ctx || !data) {
+        return IMG_SENSOR_ERROR_INVALID_PARAMETER;
+    }
+    if (!(ctx->state & LL_IMG_SENSOR_STATE_READY)) {
+        return IMG_SENSOR_ERROR_INVALID_STATE;
+    }
+
+    // to be confirm ?
+    if (!(ctx->state & LL_IMG_SENSOR_STATE_STREAM)) {
+        ret = vd56g3_system_fsm_ctrl(ctx, VD56G3_REG_STBY, VD56G3_CMD_GPIO_UPDATE, true, VD56G3_REG_STBY, 1000);
+        if (ret != IMG_SENSOR_ERROR_NONE) {
+            return ret;
+        }
+    }
+
+    ret = ctx->io.read(ctx, VD56G3_REG_GPIO_STATUS(data->index), &gpio_reg, sizeof(gpio_reg));
+    if (ret != IMG_SENSOR_ERROR_NONE) {
+        return ret;
+    }
+    data->value = gpio_reg;
+    return IMG_SENSOR_ERROR_NONE;
+}
+
+static img_sensor_error_t vd56g3_ctrl_get_sync_mode(img_sensor_ctx_t *ctx, ll_img_sensor_sync_mode_t *mode) {
+    img_sensor_error_t ret;
+    uint8_t sync_mode_reg;
+    if (!ctx || !mode) {
+        return IMG_SENSOR_ERROR_INVALID_PARAMETER;
+    }
+    if (!(ctx->state & LL_IMG_SENSOR_STATE_READY)) {
+        return IMG_SENSOR_ERROR_INVALID_STATE; // Must be in ready state to set frame length
+    }
+    if (ctx->state & LL_IMG_SENSOR_STATE_STREAM) {
+        return IMG_SENSOR_ERROR_INVALID_STATE; // Already streaming
+    }
+    ret = ctx->io.read(ctx, VD56G3_REG_VT_CTRL, &sync_mode_reg, sizeof(sync_mode_reg));
+    if (ret != IMG_SENSOR_ERROR_NONE) {
+        return ret;
+    }
+    switch (sync_mode_reg & VD56G3_SYNC_MODE_MASK) {
+    case VD56G3_SYNC_MODE_MASTER:
+        *mode = LL_IMG_SENSOR_SYNC_MODE_MASTER;
+        break;
+    case VD56G3_SYNC_MODE_GPIO:
+        *mode = LL_IMG_SENSOR_SYNC_MODE_GPIO;
+        break;
+    default:
+        return IMG_SENSOR_ERROR_UNSUPPORTED_MODE;
+    }
+    return IMG_SENSOR_ERROR_NONE;
+}
+
+static img_sensor_error_t vd56g3_ctrl_set_sync_mode(img_sensor_ctx_t *ctx, ll_img_sensor_sync_mode_t mode) {
+    img_sensor_error_t ret;
+    uint8_t sync_mode_reg;
+    uint8_t sync_mode;
+
+    if (!ctx) {
+        return IMG_SENSOR_ERROR_INVALID_PARAMETER;
+    }
+    if (!(ctx->state & LL_IMG_SENSOR_STATE_READY)) {
+        return IMG_SENSOR_ERROR_INVALID_STATE;
+    }
+    if (ctx->state & LL_IMG_SENSOR_STATE_STREAM) {
+        return IMG_SENSOR_ERROR_INVALID_STATE;
+    }
+    switch (mode) {
+    case LL_IMG_SENSOR_SYNC_MODE_MASTER:
+        sync_mode = VD56G3_SYNC_MODE_MASTER;
+        break;
+    case LL_IMG_SENSOR_SYNC_MODE_GPIO:
+        sync_mode = VD56G3_SYNC_MODE_GPIO;
+        break;
+    default:
+        return IMG_SENSOR_ERROR_UNSUPPORTED_MODE;
+    }
+
+    ret = ctx->io.read(ctx, VD56G3_REG_VT_CTRL, &sync_mode_reg, sizeof(sync_mode_reg));
+    if (ret != IMG_SENSOR_ERROR_NONE) {
+        return ret;
+    }
+    sync_mode_reg &= (uint8_t)~VD56G3_SYNC_MODE_MASK;
+    sync_mode_reg |= (uint8_t)((sync_mode << VD56G3_SYNC_MODE_SHIFT) & VD56G3_SYNC_MODE_MASK);
+    return ctx->io.write(ctx, VD56G3_REG_VT_CTRL, &sync_mode_reg, sizeof(sync_mode_reg));
+}
+
 static void shift_2d_array(char *src, char *dst, int N, int M, int n_shift, int m_shift) {
     n_shift = n_shift % N;
     m_shift = m_shift % M;
@@ -2331,8 +2880,8 @@ static img_sensor_error_t vd56g3_setup_mipi(img_sensor_ctx_t *ctx) {
     }
 
     if (ctx->hw_config.mipi.lane_count == 1) {
-        // force the 2 logic lane to be mapped on the other physical lane to avoid the tow logic lane being mapped on
-        // the same physical lane
+        // force the 2 logic lane to be mapped on the other physical lane to avoid the tow logic lane being mapped
+        // on the same physical lane
         if (ctx->hw_config.mipi.data_lanes[0].phys_id == 1) {
             ctx->hw_config.mipi.data_lanes[1].phys_id = 2;
         } else if (ctx->hw_config.mipi.data_lanes[0].phys_id == 2) {
