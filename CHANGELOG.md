@@ -1,6 +1,21 @@
 # Changelog
 
 
+## [2.1.0] - 2026-12-03
+
+### Added
+- GPIO controls: pin control, VSYNC, PWM and strobe outputs, pin read-back and
+  sync mode.
+
+### Changed
+- Digital gain aligned with the VD55G1 and VD1943 drivers: the register range
+  is now 0x0100 - 0x07FF (1.0 to 7.996).
+- Requires [mcu-img-sensor](https://github.com/STMicroelectronics/mcu-img-sensor) 1.2.0 or later.
+
+### Fixed
+- Stride of the per-stream-context registers (0x48 instead of 0x4c).
+
+
 ## [2.0.1] - 2026-06-15
 
 ### Changed
